@@ -1,11 +1,10 @@
-
 <!doctype html>
-<!--suppress HtmlFormInputWithoutLabel, JSDeprecatedSymbols -->
 <html lang="en-us">
 	<head>
 		<meta charset="utf-8" />
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 
 		<title>Sonic Mania</title>
 
@@ -19,12 +18,17 @@
 				height: 100%;
 				overflow: hidden;
 				background-color: #000;
-				text-align: center;
+				display: flex;
+				align-items: center;
+				justify-content: center;
 			}
 
-			/*noinspection CssInvalidPropertyValue,CssOverwrittenProperties*/
 			canvas {
-				height: 100%;
+				width: 100vw;
+				height: 100vh;
+				max-width: 100%;
+				max-height: 100%;
+				object-fit: contain;
 				margin: auto;
 				padding: 0;
 				border: 0 none;
@@ -60,39 +64,23 @@
 			}
 
 			@-webkit-keyframes rotation {
-				from {
-					-webkit-transform: rotate(0deg);
-				}
-				to {
-					-webkit-transform: rotate(360deg);
-				}
+				from { -webkit-transform: rotate(0deg); }
+				to { -webkit-transform: rotate(360deg); }
 			}
 
 			@-moz-keyframes rotation {
-				from {
-					-moz-transform: rotate(0deg);
-				}
-				to {
-					-moz-transform: rotate(360deg);
-				}
+				from { -moz-transform: rotate(0deg); }
+				to { -moz-transform: rotate(360deg); }
 			}
 
 			@-o-keyframes rotation {
-				from {
-					-o-transform: rotate(0deg);
-				}
-				to {
-					-o-transform: rotate(360deg);
-				}
+				from { -o-transform: rotate(0deg); }
+				to { -o-transform: rotate(360deg); }
 			}
 
 			@keyframes rotation {
-				from {
-					transform: rotate(0deg);
-				}
-				to {
-					transform: rotate(360deg);
-				}
+				from { transform: rotate(0deg); }
+				to { transform: rotate(360deg); }
 			}
 
 			#status {
@@ -150,23 +138,36 @@
 			var progressElement = document.getElementById('progress');
 			var spinnerElement = document.getElementById('spinner');
 
+			function updateCanvasResolution() {
+				var canvas = document.getElementById('canvas');
+				if (!canvas) return;
+				var dpr = window.devicePixelRatio || 1;
+				var targetWidth = Math.floor(window.innerWidth * dpr);
+				var targetHeight = Math.floor(window.innerHeight * dpr);
+				if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+					canvas.width = targetWidth;
+					canvas.height = targetHeight;
+				}
+			}
+
+			updateCanvasResolution();
+			window.addEventListener('resize', updateCanvasResolution);
+
 			var Module = {
 				preRun: [],
-				postRun: [],
+				postRun: [function() {
+					updateCanvasResolution();
+					window.dispatchEvent(new Event('resize'));
+				}],
 				print: (function () {
 					var element = document.getElementById('output');
-					if (element) element.value = ''; // clear browser cache
+					if (element) element.value = '';
 					return function (text) {
 						if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-						// These replacements are necessary if you render to raw HTML
-						//text = text.replace(/&/g, "&amp;");
-						//text = text.replace(/</g, "&lt;");
-						//text = text.replace(/>/g, "&gt;");
-						//text = text.replace('\n', '<br>', 'g');
 						console.log(text);
 						if (element) {
 							element.value += text + "\n";
-							element.scrollTop = element.scrollHeight; // focus on bottom
+							element.scrollTop = element.scrollHeight;
 						}
 					};
 				})(),
@@ -176,15 +177,10 @@
 				},
 				canvas: (function () {
 					var canvas = document.getElementById('canvas');
-
-					// As a default initial behavior, pop up an alert when webgl context is lost. To make your
-					// application robust, you may want to override this behavior before shipping!
-					// See http://www.khronos.org/registry/webgl/specs/latest/1.0/#5.15.2
 					canvas.addEventListener("webglcontextlost", function (e) {
 						alert('WebGL context lost. You will need to reload the page.');
 						e.preventDefault();
 					}, false);
-
 					return canvas;
 				})(),
 				setStatus: function (text) {
@@ -192,7 +188,7 @@
 					if (text === Module.setStatus.last.text) return;
 					var m = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
 					var now = Date.now();
-					if (m && now - Module.setStatus.last.time < 30) return; // if this is a progress update, skip it if too soon
+					if (m && now - Module.setStatus.last.time < 30) return;
 					Module.setStatus.last.time = now;
 					Module.setStatus.last.text = text;
 					if (m) {
@@ -224,6 +220,6 @@
 				};
 			};
 		</script>
-		<script async="async" defer="defer" type="text/javascript" src="RSDKv5.js"></script>
+		<script async="async" defer="defer" type="text/javascript" src="RSDKv5_MSP4v8.js"></script>
 	</body>
 </html>
